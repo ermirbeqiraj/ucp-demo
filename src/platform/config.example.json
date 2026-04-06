@@ -1,0 +1,13 @@
+{
+  "ai": {
+    "model": "claude-sonnet-4"
+  },
+  "merchant": {
+    "url": "http://localhost:8787"
+  },
+  "wallet": {
+    "type": "mcp",
+    "mcpServerUrl": "http://localhost:5000",
+    "userId": "<your-user-id>"
+  }
+}

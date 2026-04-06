@@ -1,0 +1,23 @@
+{
+  "ucp": {
+    "version": "2026-01-23",
+    "services": {
+      "dev.ucp.shopping": [
+        {
+          "version": "2026-01-23",
+          "transport": "rest"
+        }
+      ]
+    },
+    "payment_handlers": {
+      "xyz.fd.prism_payment": [
+        {
+          "id": "prism_default",
+          "version": "2026-01-23",
+          "spec": "https://prism-gw.test.1stdigital.tech/ucp/prism.md",
+          "schema": "https://prism-gw.test.1stdigital.tech/ucp/schema.json"
+        }
+      ]
+    }
+  }
+}

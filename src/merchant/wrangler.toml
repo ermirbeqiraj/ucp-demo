@@ -1,0 +1,8 @@
+name = "frecciarossa-merchant"
+main = "worker.ts"
+compatibility_date = "2024-01-01"
+
+[vars]
+PRISM_BASE_URL = "https://prism-gw.test.1stdigital.tech"
+MERCHANT_WALLET_ADDRESS = "0x40a01003f7543a3a3ee64fFB05504173BDb1C4fD"
+# PRISM_FACILITATOR_API_KEY is loaded from .dev.vars (local) or wrangler secrets (deployed)

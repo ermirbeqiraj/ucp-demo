@@ -1,0 +1,29 @@
+{
+  "name": "ucp-agent-platform",
+  "version": "1.0.0",
+  "description": "UCP-compliant agent platform with x402 payment support",
+  "type": "module",
+  "main": "dist/agent/index.js",
+  "scripts": {
+    "build": "tsc && rm -rf dist/public && cp -r public dist/public",
+    "dev": "tsx server.ts",
+    "server": "tsx server.ts",
+    "start": "node dist/agent/index.js",
+    "test": "tsx test/run.ts"
+  },
+  "dependencies": {
+    "@ai-sdk/openai": "^0.0.66",
+    "@github/copilot-sdk": "^0.1.32",
+    "ai": "^3.4.0",
+    "tsx": "^4.21.0",
+    "vscode-jsonrpc": "^8.2.1",
+    "zod": "^3.22.4"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.6",
+    "typescript": "^5.3.3"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

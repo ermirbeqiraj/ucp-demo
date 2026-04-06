@@ -1,0 +1,279 @@
+{
+  "routes": [
+    {
+      "id": "route_milan_bologna",
+      "origin": "Milano Centrale",
+      "destination": "Bologna Centrale",
+      "trains": [
+        {
+          "id": "train_fr9522",
+          "number": "FR 9522",
+          "departure": "08:00",
+          "arrival": "09:05",
+          "duration_minutes": 65,
+          "variants": [
+            { "id": "var_fr9522_standard", "class": "standard", "seat_type": "any", "price": { "amount": "350", "currency": "USD" }, "available": true },
+            { "id": "var_fr9522_business", "class": "business", "seat_type": "any", "price": { "amount": "500", "currency": "USD" }, "available": true },
+            { "id": "var_fr9522_business_window", "class": "business", "seat_type": "window", "price": { "amount": "550", "currency": "USD" }, "available": true },
+            { "id": "var_fr9522_business_aisle", "class": "business", "seat_type": "aisle", "price": { "amount": "550", "currency": "USD" }, "available": true },
+            { "id": "var_fr9522_executive", "class": "executive", "seat_type": "any", "price": { "amount": "800", "currency": "USD" }, "available": true },
+            { "id": "var_fr9522_executive_window", "class": "executive", "seat_type": "window", "price": { "amount": "900", "currency": "USD" }, "available": false }
+          ]
+        },
+        {
+          "id": "train_fr9530",
+          "number": "FR 9530",
+          "departure": "12:00",
+          "arrival": "13:10",
+          "duration_minutes": 70,
+          "variants": [
+            { "id": "var_fr9530_standard", "class": "standard", "seat_type": "any", "price": { "amount": "300", "currency": "USD" }, "available": true },
+            { "id": "var_fr9530_business", "class": "business", "seat_type": "any", "price": { "amount": "450", "currency": "USD" }, "available": true },
+            { "id": "var_fr9530_business_window", "class": "business", "seat_type": "window", "price": { "amount": "500", "currency": "USD" }, "available": true },
+            { "id": "var_fr9530_business_aisle", "class": "business", "seat_type": "aisle", "price": { "amount": "500", "currency": "USD" }, "available": true },
+            { "id": "var_fr9530_executive", "class": "executive", "seat_type": "any", "price": { "amount": "750", "currency": "USD" }, "available": true },
+            { "id": "var_fr9530_executive_window", "class": "executive", "seat_type": "window", "price": { "amount": "850", "currency": "USD" }, "available": true }
+          ]
+        },
+        {
+          "id": "train_fr9544",
+          "number": "FR 9544",
+          "departure": "18:00",
+          "arrival": "19:05",
+          "duration_minutes": 65,
+          "variants": [
+            { "id": "var_fr9544_standard", "class": "standard", "seat_type": "any", "price": { "amount": "350", "currency": "USD" }, "available": true },
+            { "id": "var_fr9544_business", "class": "business", "seat_type": "any", "price": { "amount": "500", "currency": "USD" }, "available": true },
+            { "id": "var_fr9544_business_window", "class": "business", "seat_type": "window", "price": { "amount": "550", "currency": "USD" }, "available": true },
+            { "id": "var_fr9544_business_aisle", "class": "business", "seat_type": "aisle", "price": { "amount": "550", "currency": "USD" }, "available": true },
+            { "id": "var_fr9544_executive", "class": "executive", "seat_type": "any", "price": { "amount": "800", "currency": "USD" }, "available": true },
+            { "id": "var_fr9544_executive_window", "class": "executive", "seat_type": "window", "price": { "amount": "900", "currency": "USD" }, "available": true }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "route_milan_rome",
+      "origin": "Milano Centrale",
+      "destination": "Roma Termini",
+      "trains": [
+        {
+          "id": "train_fr9601",
+          "number": "FR 9601",
+          "departure": "06:50",
+          "arrival": "09:50",
+          "duration_minutes": 180,
+          "variants": [
+            { "id": "var_fr9601_standard", "class": "standard", "seat_type": "any", "price": { "amount": "600", "currency": "USD" }, "available": true },
+            { "id": "var_fr9601_business", "class": "business", "seat_type": "any", "price": { "amount": "900", "currency": "USD" }, "available": true },
+            { "id": "var_fr9601_business_window", "class": "business", "seat_type": "window", "price": { "amount": "1000", "currency": "USD" }, "available": true },
+            { "id": "var_fr9601_business_aisle", "class": "business", "seat_type": "aisle", "price": { "amount": "1000", "currency": "USD" }, "available": true },
+            { "id": "var_fr9601_executive", "class": "executive", "seat_type": "any", "price": { "amount": "1500", "currency": "USD" }, "available": true },
+            { "id": "var_fr9601_executive_window", "class": "executive", "seat_type": "window", "price": { "amount": "1700", "currency": "USD" }, "available": true }
+          ]
+        },
+        {
+          "id": "train_fr9615",
+          "number": "FR 9615",
+          "departure": "10:00",
+          "arrival": "12:55",
+          "duration_minutes": 175,
+          "variants": [
+            { "id": "var_fr9615_standard", "class": "standard", "seat_type": "any", "price": { "amount": "550", "currency": "USD" }, "available": true },
+            { "id": "var_fr9615_business", "class": "business", "seat_type": "any", "price": { "amount": "850", "currency": "USD" }, "available": true },
+            { "id": "var_fr9615_business_window", "class": "business", "seat_type": "window", "price": { "amount": "950", "currency": "USD" }, "available": false },
+            { "id": "var_fr9615_business_aisle", "class": "business", "seat_type": "aisle", "price": { "amount": "950", "currency": "USD" }, "available": true },
+            { "id": "var_fr9615_executive", "class": "executive", "seat_type": "any", "price": { "amount": "1400", "currency": "USD" }, "available": true },
+            { "id": "var_fr9615_executive_window", "class": "executive", "seat_type": "window", "price": { "amount": "1600", "currency": "USD" }, "available": true }
+          ]
+        },
+        {
+          "id": "train_fr9637",
+          "number": "FR 9637",
+          "departure": "15:30",
+          "arrival": "18:25",
+          "duration_minutes": 175,
+          "variants": [
+            { "id": "var_fr9637_standard", "class": "standard", "seat_type": "any", "price": { "amount": "550", "currency": "USD" }, "available": true },
+            { "id": "var_fr9637_business", "class": "business", "seat_type": "any", "price": { "amount": "850", "currency": "USD" }, "available": true },
+            { "id": "var_fr9637_business_window", "class": "business", "seat_type": "window", "price": { "amount": "950", "currency": "USD" }, "available": true },
+            { "id": "var_fr9637_business_aisle", "class": "business", "seat_type": "aisle", "price": { "amount": "950", "currency": "USD" }, "available": true },
+            { "id": "var_fr9637_executive", "class": "executive", "seat_type": "any", "price": { "amount": "1400", "currency": "USD" }, "available": true },
+            { "id": "var_fr9637_executive_window", "class": "executive", "seat_type": "window", "price": { "amount": "1600", "currency": "USD" }, "available": true }
+          ]
+        },
+        {
+          "id": "train_fr9649",
+          "number": "FR 9649",
+          "departure": "19:00",
+          "arrival": "22:00",
+          "duration_minutes": 180,
+          "variants": [
+            { "id": "var_fr9649_standard", "class": "standard", "seat_type": "any", "price": { "amount": "500", "currency": "USD" }, "available": true },
+            { "id": "var_fr9649_business", "class": "business", "seat_type": "any", "price": { "amount": "800", "currency": "USD" }, "available": true },
+            { "id": "var_fr9649_business_window", "class": "business", "seat_type": "window", "price": { "amount": "900", "currency": "USD" }, "available": true },
+            { "id": "var_fr9649_business_aisle", "class": "business", "seat_type": "aisle", "price": { "amount": "900", "currency": "USD" }, "available": true },
+            { "id": "var_fr9649_executive", "class": "executive", "seat_type": "any", "price": { "amount": "1300", "currency": "USD" }, "available": true },
+            { "id": "var_fr9649_executive_window", "class": "executive", "seat_type": "window", "price": { "amount": "1500", "currency": "USD" }, "available": false }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "route_milan_florence",
+      "origin": "Milano Centrale",
+      "destination": "Firenze Santa Maria Novella",
+      "trains": [
+        {
+          "id": "train_fr9411",
+          "number": "FR 9411",
+          "departure": "07:15",
+          "arrival": "09:10",
+          "duration_minutes": 115,
+          "variants": [
+            { "id": "var_fr9411_standard", "class": "standard", "seat_type": "any", "price": { "amount": "450", "currency": "USD" }, "available": true },
+            { "id": "var_fr9411_business", "class": "business", "seat_type": "any", "price": { "amount": "700", "currency": "USD" }, "available": true },
+            { "id": "var_fr9411_business_window", "class": "business", "seat_type": "window", "price": { "amount": "750", "currency": "USD" }, "available": true },
+            { "id": "var_fr9411_business_aisle", "class": "business", "seat_type": "aisle", "price": { "amount": "750", "currency": "USD" }, "available": true },
+            { "id": "var_fr9411_executive", "class": "executive", "seat_type": "any", "price": { "amount": "1100", "currency": "USD" }, "available": true },
+            { "id": "var_fr9411_executive_window", "class": "executive", "seat_type": "window", "price": { "amount": "1250", "currency": "USD" }, "available": true }
+          ]
+        },
+        {
+          "id": "train_fr9425",
+          "number": "FR 9425",
+          "departure": "13:00",
+          "arrival": "14:50",
+          "duration_minutes": 110,
+          "variants": [
+            { "id": "var_fr9425_standard", "class": "standard", "seat_type": "any", "price": { "amount": "400", "currency": "USD" }, "available": true },
+            { "id": "var_fr9425_business", "class": "business", "seat_type": "any", "price": { "amount": "650", "currency": "USD" }, "available": true },
+            { "id": "var_fr9425_business_window", "class": "business", "seat_type": "window", "price": { "amount": "700", "currency": "USD" }, "available": true },
+            { "id": "var_fr9425_business_aisle", "class": "business", "seat_type": "aisle", "price": { "amount": "700", "currency": "USD" }, "available": true },
+            { "id": "var_fr9425_executive", "class": "executive", "seat_type": "any", "price": { "amount": "1050", "currency": "USD" }, "available": true },
+            { "id": "var_fr9425_executive_window", "class": "executive", "seat_type": "window", "price": { "amount": "1200", "currency": "USD" }, "available": true }
+          ]
+        },
+        {
+          "id": "train_fr9441",
+          "number": "FR 9441",
+          "departure": "17:30",
+          "arrival": "19:25",
+          "duration_minutes": 115,
+          "variants": [
+            { "id": "var_fr9441_standard", "class": "standard", "seat_type": "any", "price": { "amount": "450", "currency": "USD" }, "available": true },
+            { "id": "var_fr9441_business", "class": "business", "seat_type": "any", "price": { "amount": "700", "currency": "USD" }, "available": true },
+            { "id": "var_fr9441_business_window", "class": "business", "seat_type": "window", "price": { "amount": "750", "currency": "USD" }, "available": false },
+            { "id": "var_fr9441_business_aisle", "class": "business", "seat_type": "aisle", "price": { "amount": "750", "currency": "USD" }, "available": true },
+            { "id": "var_fr9441_executive", "class": "executive", "seat_type": "any", "price": { "amount": "1100", "currency": "USD" }, "available": true },
+            { "id": "var_fr9441_executive_window", "class": "executive", "seat_type": "window", "price": { "amount": "1250", "currency": "USD" }, "available": true }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "route_rome_naples",
+      "origin": "Roma Termini",
+      "destination": "Napoli Centrale",
+      "trains": [
+        {
+          "id": "train_fr9501",
+          "number": "FR 9501",
+          "departure": "07:30",
+          "arrival": "08:40",
+          "duration_minutes": 70,
+          "variants": [
+            { "id": "var_fr9501_standard", "class": "standard", "seat_type": "any", "price": { "amount": "300", "currency": "USD" }, "available": true },
+            { "id": "var_fr9501_business", "class": "business", "seat_type": "any", "price": { "amount": "450", "currency": "USD" }, "available": true },
+            { "id": "var_fr9501_business_window", "class": "business", "seat_type": "window", "price": { "amount": "500", "currency": "USD" }, "available": true },
+            { "id": "var_fr9501_business_aisle", "class": "business", "seat_type": "aisle", "price": { "amount": "500", "currency": "USD" }, "available": true },
+            { "id": "var_fr9501_executive", "class": "executive", "seat_type": "any", "price": { "amount": "700", "currency": "USD" }, "available": true },
+            { "id": "var_fr9501_executive_window", "class": "executive", "seat_type": "window", "price": { "amount": "800", "currency": "USD" }, "available": true }
+          ]
+        },
+        {
+          "id": "train_fr9517",
+          "number": "FR 9517",
+          "departure": "12:15",
+          "arrival": "13:25",
+          "duration_minutes": 70,
+          "variants": [
+            { "id": "var_fr9517_standard", "class": "standard", "seat_type": "any", "price": { "amount": "250", "currency": "USD" }, "available": true },
+            { "id": "var_fr9517_business", "class": "business", "seat_type": "any", "price": { "amount": "400", "currency": "USD" }, "available": true },
+            { "id": "var_fr9517_business_window", "class": "business", "seat_type": "window", "price": { "amount": "450", "currency": "USD" }, "available": true },
+            { "id": "var_fr9517_business_aisle", "class": "business", "seat_type": "aisle", "price": { "amount": "450", "currency": "USD" }, "available": true },
+            { "id": "var_fr9517_executive", "class": "executive", "seat_type": "any", "price": { "amount": "650", "currency": "USD" }, "available": true },
+            { "id": "var_fr9517_executive_window", "class": "executive", "seat_type": "window", "price": { "amount": "750", "currency": "USD" }, "available": true }
+          ]
+        },
+        {
+          "id": "train_fr9531",
+          "number": "FR 9531",
+          "departure": "17:45",
+          "arrival": "18:55",
+          "duration_minutes": 70,
+          "variants": [
+            { "id": "var_fr9531_standard", "class": "standard", "seat_type": "any", "price": { "amount": "300", "currency": "USD" }, "available": true },
+            { "id": "var_fr9531_business", "class": "business", "seat_type": "any", "price": { "amount": "450", "currency": "USD" }, "available": true },
+            { "id": "var_fr9531_business_window", "class": "business", "seat_type": "window", "price": { "amount": "500", "currency": "USD" }, "available": true },
+            { "id": "var_fr9531_business_aisle", "class": "business", "seat_type": "aisle", "price": { "amount": "500", "currency": "USD" }, "available": true },
+            { "id": "var_fr9531_executive", "class": "executive", "seat_type": "any", "price": { "amount": "700", "currency": "USD" }, "available": false },
+            { "id": "var_fr9531_executive_window", "class": "executive", "seat_type": "window", "price": { "amount": "800", "currency": "USD" }, "available": false }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "route_milan_venice",
+      "origin": "Milano Centrale",
+      "destination": "Venezia Santa Lucia",
+      "trains": [
+        {
+          "id": "train_fr9711",
+          "number": "FR 9711",
+          "departure": "08:30",
+          "arrival": "11:00",
+          "duration_minutes": 150,
+          "variants": [
+            { "id": "var_fr9711_standard", "class": "standard", "seat_type": "any", "price": { "amount": "400", "currency": "USD" }, "available": true },
+            { "id": "var_fr9711_business", "class": "business", "seat_type": "any", "price": { "amount": "650", "currency": "USD" }, "available": true },
+            { "id": "var_fr9711_business_window", "class": "business", "seat_type": "window", "price": { "amount": "700", "currency": "USD" }, "available": true },
+            { "id": "var_fr9711_business_aisle", "class": "business", "seat_type": "aisle", "price": { "amount": "700", "currency": "USD" }, "available": true },
+            { "id": "var_fr9711_executive", "class": "executive", "seat_type": "any", "price": { "amount": "1000", "currency": "USD" }, "available": true },
+            { "id": "var_fr9711_executive_window", "class": "executive", "seat_type": "window", "price": { "amount": "1150", "currency": "USD" }, "available": true }
+          ]
+        },
+        {
+          "id": "train_fr9727",
+          "number": "FR 9727",
+          "departure": "14:00",
+          "arrival": "16:35",
+          "duration_minutes": 155,
+          "variants": [
+            { "id": "var_fr9727_standard", "class": "standard", "seat_type": "any", "price": { "amount": "350", "currency": "USD" }, "available": true },
+            { "id": "var_fr9727_business", "class": "business", "seat_type": "any", "price": { "amount": "600", "currency": "USD" }, "available": true },
+            { "id": "var_fr9727_business_window", "class": "business", "seat_type": "window", "price": { "amount": "650", "currency": "USD" }, "available": true },
+            { "id": "var_fr9727_business_aisle", "class": "business", "seat_type": "aisle", "price": { "amount": "650", "currency": "USD" }, "available": false },
+            { "id": "var_fr9727_executive", "class": "executive", "seat_type": "any", "price": { "amount": "950", "currency": "USD" }, "available": true },
+            { "id": "var_fr9727_executive_window", "class": "executive", "seat_type": "window", "price": { "amount": "1100", "currency": "USD" }, "available": true }
+          ]
+        },
+        {
+          "id": "train_fr9741",
+          "number": "FR 9741",
+          "departure": "18:45",
+          "arrival": "21:15",
+          "duration_minutes": 150,
+          "variants": [
+            { "id": "var_fr9741_standard", "class": "standard", "seat_type": "any", "price": { "amount": "400", "currency": "USD" }, "available": true },
+            { "id": "var_fr9741_business", "class": "business", "seat_type": "any", "price": { "amount": "650", "currency": "USD" }, "available": true },
+            { "id": "var_fr9741_business_window", "class": "business", "seat_type": "window", "price": { "amount": "700", "currency": "USD" }, "available": true },
+            { "id": "var_fr9741_business_aisle", "class": "business", "seat_type": "aisle", "price": { "amount": "700", "currency": "USD" }, "available": true },
+            { "id": "var_fr9741_executive", "class": "executive", "seat_type": "any", "price": { "amount": "1000", "currency": "USD" }, "available": true },
+            { "id": "var_fr9741_executive_window", "class": "executive", "seat_type": "window", "price": { "amount": "1150", "currency": "USD" }, "available": true }
+          ]
+        }
+      ]
+    }
+  ]
+}

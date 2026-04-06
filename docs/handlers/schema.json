@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prism-gw.test.1stdigital.tech/ucp/schema.json",
+  "title": "Prism Payment Handler Schema",
+  "description": "Schema for the xyz.fd.prism_payment payment handler. Integrates Finance District's Prism settlement infrastructure for on-chain stablecoin payments via x402.",
+  "name": "xyz.fd.prism_payment",
+  "version": "2026-01-23",
+
+  "$defs": {
+    "prism_credential": {
+      "title": "Prism Credential",
+      "description": "Opaque x402 payment credential. The full payload structure is defined by the x402 specification v2.",
+      "allOf": [
+        { "$ref": "https://ucp.dev/2026-01-23/schemas/shopping/types/payment_credential.json" }
+      ],
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": {
+          "const": "default",
+          "description": "Credential type discriminator."
+        }
+      },
+      "additionalProperties": true
+    },
+
+    "prism_instrument": {
+      "title": "Prism Payment Instrument",
+      "description": "Payment instrument carrying an x402 wallet authorization.",
+
+      "$defs": {
+        "available_prism_instrument": {
+          "title": "Available Prism Instrument",
+          "description": "Prism instrument availability declaration.",
+          "allOf": [
+            { "$ref": "https://ucp.dev/2026-01-23/schemas/shopping/types/available_payment_instrument.json" },
+            {
+              "type": "object",
+              "properties": {
+                "type": { "const": "default" }
+              }
+            }
+          ]
+        }
+      },
+
+      "allOf": [
+        { "$ref": "https://ucp.dev/2026-01-23/schemas/shopping/types/payment_instrument.json" }
+      ],
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": { "const": "default" },
+        "credential": {
+          "$ref": "#/$defs/prism_credential"
+        }
+      }
+    },
+
+    "xyz.fd.prism_payment": {
+      "payment_instrument": {
+        "title": "Prism Payment Instrument",
+        "description": "Payment instrument for this handler.",
+        "$ref": "#/$defs/prism_instrument"
+      },
+
+      "business_schema": {
+        "title": "Prism Payment (Business)",
+        "description": "Business-level handler declaration for discovery. No config required; chain/token preferences are managed in Prism.",
+        "allOf": [
+          { "$ref": "https://ucp.dev/2026-01-23/schemas/payment_handler.json#/$defs/business_schema" }
+        ]
+      },
+
+      "platform_schema": {
+        "title": "Prism Payment (Platform)",
+        "description": "Platform-level handler declaration for discovery. No config required.",
+        "allOf": [
+          { "$ref": "https://ucp.dev/2026-01-23/schemas/payment_handler.json#/$defs/platform_schema" }
+        ]
+      },
+
+      "response_schema": {
+        "title": "Prism Payment (Response)",
+        "description": "Runtime handler configuration in checkout responses. Config contains x402 paymentRequirements resolved by Prism.",
+        "allOf": [
+          { "$ref": "https://ucp.dev/2026-01-23/schemas/payment_handler.json#/$defs/response_schema" },
+          {
+            "type": "object",
+            "properties": {
+              "config": {
+                "type": "object",
+                "title": "Prism Response Config",
+                "description": "x402 payment requirements resolved by Prism for this checkout session. Conforms to the x402 Payment Requirements specification v2.",
+                "required": ["x402Version", "resource", "accepts"],
+                "properties": {
+                  "x402Version": {
+                    "type": "integer",
+                    "description": "x402 protocol version."
+                  },
+                  "resource": {
+                    "type": "object",
+                    "description": "The resource being paid for.",
+                    "required": ["url"],
+                    "properties": {
+                      "url": {
+                        "type": "string",
+                        "format": "uri",
+                        "description": "URL of the resource (bound to the checkout session)."
+                      },
+                      "description": {
+                        "type": "string",
+                        "description": "Human-readable description of the resource."
+                      }
+                    },
+                    "additionalProperties": true
+                  },
+                  "accepts": {
+                    "type": "array",
+                    "description": "Array of accepted payment options. Each entry defines a chain/token pair with amount and payTo address. Structure conforms to the x402 specification v2 accept object.",
+                    "minItems": 1,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": true
+                    }
+                  }
+                },
+                "additionalProperties": true
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

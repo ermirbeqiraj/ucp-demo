@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agentic Commerce</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #e8e0d8;
+      color: #1f2328;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* ── Chat shell ── */
+    .chat-shell {
+      width: 100%; max-width: 960px;
+      display: flex; flex-direction: column;
+      min-height: 100vh;
+      background: #efeae2;
+      box-shadow: 0 0 12px rgba(0,0,0,0.08);
+      position: relative;
+    }
+
+    /* ── Header bar ── */
+    .chat-header {
+      background: #075e54;
+      color: #fff;
+      padding: 14px 20px;
+      display: flex; align-items: center; gap: 12px;
+      flex-shrink: 0;
+    }
+    .chat-header-icon {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: rgba(255,255,255,0.2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; font-weight: 700;
+    }
+    .chat-header-text h1 { font-size: 1rem; font-weight: 600; }
+    .chat-header-text p { font-size: 0.72rem; opacity: 0.8; margin-top: 1px; }
+
+    /* ── Messages area ── */
+    #chat {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 16px 8px;
+      display: flex; flex-direction: column; gap: 4px;
+      scroll-behavior: smooth;
+    }
+
+    /* ── Phase separator ── */
+    .phase-sep {
+      align-self: center;
+      background: #d1eaff;
+      color: #3a5a7c;
+      font-size: 0.68rem; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 4px 14px;
+      border-radius: 8px;
+      margin: 12px 0 6px;
+      box-shadow: 0 1px 1px rgba(0,0,0,0.06);
+    }
+
+    /* ── Bubble row ── */
+    .bubble-row {
+      display: flex; gap: 8px;
+      max-width: 88%;
+      animation: fadeIn 0.2s ease;
+    }
+    .bubble-row.right { align-self: flex-end; flex-direction: row-reverse; }
+    .bubble-row.left  { align-self: flex-start; }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; } }
+
+    /* ── Avatar ── */
+    .avatar {
+      width: 30px; height: 30px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.72rem; font-weight: 700; color: #fff;
+      flex-shrink: 0; margin-top: 2px;
+    }
+    .avatar-user     { background: #4caf50; }
+    .avatar-agent    { background: #075e54; }
+    .avatar-merchant { background: #2196f3; }
+    .avatar-wallet   { background: #7c3aed; }
+    .avatar-prism    { background: #e67e22; }
+
+    /* ── Bubble ── */
+    .bubble {
+      border-radius: 10px;
+      padding: 7px 12px 6px;
+      font-size: 0.87rem; line-height: 1.5;
+      position: relative;
+      min-width: 60px;
+      box-shadow: 0 1px 1px rgba(0,0,0,0.06);
+    }
+    .bubble-right {
+      background: #d9fdd3;
+      border-top-right-radius: 2px;
+    }
+    .bubble-left {
+      background: #fff;
+      border-top-left-radius: 2px;
+    }
+
+    .bubble-name {
+      font-size: 0.7rem; font-weight: 700; margin-bottom: 2px;
+    }
+    .name-user    { color: #4caf50; }
+    .name-agent    { color: #075e54; }
+    .name-merchant { color: #2196f3; }
+    .name-wallet   { color: #7c3aed; }
+    .name-prism    { color: #e67e22; }
+
+    .bubble-meta {
+      display: flex; justify-content: flex-end; align-items: center; gap: 6px;
+      margin-top: 3px;
+    }
+    .bubble-time {
+      font-size: 0.65rem; color: #667781;
+    }
+
+    /* ── Spinner ── */
+    .typing-dots::after {
+      content: '...';
+      animation: dots 1.2s infinite;
+    }
+    @keyframes dots {
+      0%, 20% { content: '.'; }
+      40% { content: '..'; }
+      60%, 100% { content: '...'; }
+    }
+
+    /* ── Tables inside bubbles ── */
+    .bubble table {
+      width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 0.78rem;
+    }
+    .bubble th {
+      text-align: left; font-weight: 600; padding: 3px 6px 3px 0;
+      border-bottom: 1px solid #d0d7de; color: #667781; font-size: 0.68rem;
+      text-transform: uppercase; letter-spacing: 0.04em;
+    }
+    .bubble td {
+      padding: 3px 6px 3px 0; border-bottom: 1px solid #f0f0f0;
+    }
+    .bubble tr.result-hidden { display: none; }
+    .results-toggle {
+      display: inline-block; margin-top: 3px; font-size: 0.74rem;
+      color: #075e54; cursor: pointer;
+    }
+    .results-toggle:hover { text-decoration: underline; }
+
+    /* ── Logs ── */
+    .logs-toggle {
+      font-size: 0.65rem; color: #667781; cursor: pointer;
+      user-select: none; margin-top: 2px;
+    }
+    .logs-toggle:hover { color: #075e54; }
+    .logs-content {
+      display: none; margin-top: 6px;
+      background: #f0ece6; border-radius: 6px;
+      padding: 8px 10px; font-size: 0.7rem; overflow-x: auto;
+      white-space: pre-wrap; word-break: break-word;
+      line-height: 1.45; color: #1f2328; font-family: monospace;
+      max-height: 300px; overflow-y: auto;
+    }
+    .logs-content.open { display: block; }
+
+    /* ── Final response ── */
+    .final-bubble .md-content { font-size: 0.87rem; line-height: 1.6; }
+    .final-bubble .md-content h1, .final-bubble .md-content h2, .final-bubble .md-content h3 {
+      margin-top: 10px; margin-bottom: 4px;
+    }
+    .final-bubble .md-content table { border-collapse: collapse; margin: 6px 0; width: 100%; }
+    .final-bubble .md-content th, .final-bubble .md-content td {
+      border: 1px solid #d0d7de; padding: 4px 8px; text-align: left; font-size: 0.8rem;
+    }
+    .final-bubble .md-content th { background: #f0ece6; font-weight: 600; }
+    .final-bubble .md-content code { background: #e8e0d8; padding: 1px 4px; border-radius: 3px; font-size: 0.78rem; }
+    .final-bubble .md-content hr { border: none; border-top: 1px solid #d0d7de; margin: 10px 0; }
+    .final-bubble .md-content strong { font-weight: 600; }
+    .final-bubble .md-content p { margin: 4px 0; }
+    .final-bubble .md-content ul, .final-bubble .md-content ol { margin: 4px 0 4px 18px; }
+
+    /* ── Error ── */
+    .error-bubble {
+      background: #ffebe9 !important;
+      border: 1px solid #ff8182;
+      color: #cf222e;
+    }
+
+    /* ── Composer bar ── */
+    .composer {
+      background: #f0ece6;
+      padding: 14px 16px;
+      display: flex; gap: 12px; align-items: center;
+      flex-shrink: 0;
+      border-top: 1px solid #d9d3cb;
+    }
+    .composer textarea {
+      flex: 1; background: #fff; border: 1px solid #d0d7de; border-radius: 12px;
+      color: #1f2328; font-size: 0.92rem; padding: 16px 20px;
+      resize: none; min-height: 90px; max-height: 200px; outline: none;
+      line-height: 1.55;
+      overflow: hidden;
+    }
+    .composer textarea:focus { border-color: #075e54; }
+    .composer button {
+      width: 48px; height: 48px; border-radius: 50%;
+      background: linear-gradient(135deg, #075e54, #128c7e);
+      color: #fff; border: none;
+      font-size: 1.2rem; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: transform 0.15s, opacity 0.15s;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(7,94,84,0.3);
+    }
+    .composer button:hover { transform: scale(1.05); }
+    .composer button:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
+
+    /* ── Nav link ── */
+    .nav-link {
+      position: fixed; bottom: 12px; right: 12px;
+      font-size: 0.7rem; color: #667781; text-decoration: none;
+      background: #fff; border: 1px solid #d0d7de; border-radius: 6px;
+      padding: 5px 10px; z-index: 10;
+    }
+    .nav-link:hover { color: #075e54; border-color: #075e54; }
+  </style>
+</head>
+<body>
+
+<div class="chat-shell">
+  <div class="chat-header">
+    <div class="chat-header-icon">AC</div>
+    <div class="chat-header-text">
+      <h1>Agentic Commerce</h1>
+      <p>Agent, Merchant, Wallet, Prism</p>
+    </div>
+  </div>
+
+  <div id="chat"></div>
+
+  <div class="composer">
+    <textarea id="msg" rows="1" placeholder="Tell the agent what to buy..."
+      onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();run()}"
+      oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,120)+'px'"
+    >Book me a business class window seat from Milan to Bologna. Pick the cheapest option and complete the purchase automatically with payment. My name is Ermir Beqiraj and my email is ermirbeqiraj@gmail.com</textarea>
+    <button id="runBtn" onclick="run()" title="Send">&#9654;</button>
+  </div>
+</div>
+
+<a class="nav-link" href="/dev">Technical view</a>
+
+<script>
+  /* ────────────────────────────────────────────
+     Actor definitions
+     ──────────────────────────────────────────── */
+  const ACTORS = {
+    user:     { name: 'You',      letter: 'U', css: 'user' },
+    agent:    { name: 'Agent',    letter: 'A', css: 'agent' },
+    merchant: { name: 'Merchant', letter: 'M', css: 'merchant' },
+    wallet:   { name: 'Wallet',   letter: 'W', css: 'wallet' },
+    prism:    { name: 'Prism',    letter: 'P', css: 'prism' },
+  };
+
+  /* ────────────────────────────────────────────
+     Step classifier — pure frontend mapping
+     ──────────────────────────────────────────── */
+  function classifyStep(evt) {
+    const input = evt.input ?? {};
+    const output = evt.output?.body ?? evt.output ?? {};
+    const url = input.url ?? '';
+
+    if (evt.tool === 'http_request' && url.includes('.well-known/ucp')) {
+      return {
+        phase: 'Discovery',
+        request:  { from: 'agent', to: 'merchant', text: 'What services and payment methods do you support?' },
+        response: { from: 'merchant', to: 'agent', text: formatDiscoveryResponse(output) },
+      };
+    }
+
+    if (evt.tool === 'http_request' && url.includes('/search')) {
+      return {
+        phase: 'Search',
+        request:  { from: 'agent', to: 'merchant', text: formatSearchRequest(input) },
+        response: { from: 'merchant', to: 'agent', text: formatSearchResponse(output) },
+      };
+    }
+
+    if (evt.tool === 'http_request' && url.includes('/checkout-sessions') && !url.includes('/complete')) {
+      return {
+        phase: 'Checkout',
+        request:  { from: 'agent', to: 'merchant', text: formatCheckoutRequest(input) },
+        response: { from: 'merchant', to: 'agent', text: formatCheckoutResponse(output) },
+      };
+    }
+
+    if (evt.tool === 'wallet_authorize_payment') {
+      return {
+        phase: 'Payment Authorization',
+        request:  { from: 'agent', to: 'wallet', text: formatPaymentRequest(input) },
+        response: { from: 'wallet', to: 'agent', text: formatPaymentResponse(output) },
+      };
+    }
+
+    if (evt.tool === 'http_request' && url.includes('/complete')) {
+      return {
+        phase: 'Settlement',
+        request:  { from: 'agent', to: 'merchant', text: 'Here is the signed payment credential. Please complete the order.' },
+        response: { from: 'merchant', to: 'agent', text: formatCompleteResponse(output) },
+        // Extra sub-exchange: merchant ↔ prism
+        prism: formatPrismExchange(output),
+      };
+    }
+
+    // Fallback for unknown steps
+    return {
+      phase: evt.tool,
+      request:  { from: 'agent', to: 'merchant', text: JSON.stringify(input, null, 2) },
+      response: { from: 'merchant', to: 'agent', text: JSON.stringify(output, null, 2) },
+    };
+  }
+
+  /* ────────────────────────────────────────────
+     Formatters — extract human-readable messages
+     ──────────────────────────────────────────── */
+  function formatDiscoveryResponse(body) {
+    try {
+      const services = Object.keys(body?.ucp?.services ?? {});
+      const handlers = Object.keys(body?.ucp?.payment_handlers ?? {});
+      const svcList = services.length ? services.join(', ') : 'none listed';
+      const payList = handlers.length ? handlers.join(', ') : 'none listed';
+      return `I offer these services: <strong>${svcList}</strong>.<br>Payment handlers: <strong>${payList}</strong>.`;
+    } catch { return 'Capabilities received.'; }
+  }
+
+  function formatSearchRequest(input) {
+    const body = input.body ?? {};
+    const filters = body.filters ?? {};
+    const parts = [];
+    if (filters.origin ?? filters.from) parts.push(`from <strong>${esc(filters.origin ?? filters.from)}</strong>`);
+    if (filters.destination ?? filters.to) parts.push(`to <strong>${esc(filters.destination ?? filters.to)}</strong>`);
+    if (filters.travel_class ?? filters.class) parts.push(`<strong>${esc(filters.travel_class ?? filters.class)}</strong> class`);
+    if (filters.seat_type && filters.seat_type !== 'any') parts.push(`<strong>${esc(filters.seat_type)}</strong> seat`);
+    if (parts.length >= 2) return `Find me trains ${parts.join(', ')}`;
+    return 'Browsing the catalog for available options';
+  }
+
+  function formatSearchResponse(body) {
+    try {
+      const results = body?.items ?? body?.results ?? [];
+      if (!results.length) return 'No results found.';
+      const MAX_VISIBLE = 4;
+      const hasMore = results.length > MAX_VISIBLE;
+      let html = `Found <strong>${results.length}</strong> option(s):`;
+      html += `<table><tr><th>Train</th><th>Route</th><th>Class</th><th>Price</th></tr>`;
+      results.forEach((r, i) => {
+        const name = r.name ?? r.product_name ?? '—';
+        const desc = r.description ?? '';
+        const meta = r.metadata ?? {};
+        const route = meta.origin && meta.destination ? `${meta.origin} → ${meta.destination}` : desc;
+        const cls = meta.class ?? r.class ?? '—';
+        const price = r.price && typeof r.price === 'object'
+          ? formatAmount(r.price.amount, r.price.currency)
+          : formatAmount(r.price ?? r.amount, r.currency);
+        const hidden = hasMore && i >= MAX_VISIBLE ? ' class="result-hidden"' : '';
+        html += `<tr${hidden}><td>${esc(name)}</td><td>${esc(route)}</td><td>${esc(cls)}</td><td>${price}</td></tr>`;
+      });
+      html += '</table>';
+      if (hasMore) {
+        html += `<span class="results-toggle" onclick="toggleResults(this)">Show all ${results.length} results ▾</span>`;
+      }
+      return html;
+    } catch { return 'Results received.'; }
+  }
+
+  function formatCheckoutRequest(input) {
+    try {
+      const items = input.body?.line_items ?? [];
+      const buyer = input.body?.buyer ?? {};
+      const name = [buyer.given_name, buyer.family_name].filter(Boolean).join(' ') || 'customer';
+      return `Create checkout for <strong>${items.length}</strong> item(s), buyer: <strong>${esc(name)}</strong>`;
+    } catch { return 'Creating checkout session.'; }
+  }
+
+  function formatCheckoutResponse(body) {
+    try {
+      const totals = body?.totals ?? {};
+      const total = totals.total ?? body?.total;
+      const amount = total && typeof total === 'object' ? total.amount : total;
+      const currency = total && typeof total === 'object' ? total.currency : (totals.currency ?? body?.currency ?? 'USD');
+      const sessionId = body?.id ?? body?.session_id ?? '—';
+      let msg = `Checkout created.`;
+      if (amount != null) msg += ` Total: <strong>${formatAmount(amount, currency)}</strong>.`;
+      msg += ` Awaiting payment.`;
+      return msg;
+    } catch { return 'Checkout session created.'; }
+  }
+
+  function formatPaymentRequest(input) {
+    try {
+      const req = input.paymentRequirements ?? {};
+      const accepts = req.accepts ?? [];
+      const first = accepts[0] ?? {};
+      const rawAmount = first.maximumAmount ?? first.amount;
+      const asset = first.asset ?? first.currency ?? 'USDC';
+      const network = first.network ?? '';
+      if (rawAmount) {
+        const amount = fromAtomicUnits(rawAmount);
+        const tokenName = friendlyAsset(asset, first.extra);
+        const chainName = network ? ` on ${friendlyNetwork(network)}` : '';
+        return `Please authorize payment of <strong>${amount} ${tokenName}${chainName}</strong>.`;
+      }
+      return 'Please authorize this payment.';
+    } catch { return 'Requesting payment authorization.'; }
+  }
+
+  /** Convert atomic-unit amount (e.g. 5000000000000000000) to decimal (e.g. "5.00"). Assumes 18 decimals for large values. */
+  function fromAtomicUnits(raw, decimals = 18) {
+    const s = String(raw);
+    if (!/^\d+$/.test(s) || s.length <= 6) return s;          // already human-readable
+    const padded = s.padStart(decimals + 1, '0');
+    const whole  = padded.slice(0, padded.length - decimals) || '0';
+    const frac   = padded.slice(padded.length - decimals).replace(/0+$/, '');
+    return frac ? `${whole}.${frac.slice(0, 2)}` : whole;
+  }
+
+  const TOKEN_NAMES = {
+    '0xab27f55db008704ed8098f0dfbcf5e1aa387b9d9': 'FDUSD',
+    '0x93c9932e4afa59201f0b5e63f7d816516f1669fe': 'FDUSD',
+    '0xc5f0f7b66764f6ec8c8dff7ba683102295e16409': 'FDUSD',
+    '0x036cbd53842c5426634e7929541ec2318f3dcf7e': 'USDC',
+    '0x75faf114eafb1bdbe2f0316df893fd58ce46aa4d': 'USDC',
+    '0x1c7d4b196cb0c7b01d743fbc6116a902379c7238': 'USDC',
+    '0xaf88d065e77c8cc2239327c5edb3a432268e5831': 'USDC',
+    '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913': 'USDC',
+    '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48': 'USDC',
+  };
+  const CHAIN_NAMES = {
+    'eip155:1': 'Ethereum', 'eip155:56': 'BSC', 'eip155:137': 'Polygon',
+    'eip155:8453': 'Base', 'eip155:42161': 'Arbitrum',
+    'eip155:97': 'BSC Testnet', 'eip155:84532': 'Base Sepolia',
+    'eip155:421614': 'Arbitrum Sepolia', 'eip155:11155111': 'Sepolia',
+  };
+
+  function friendlyAsset(addr, extra) {
+    if (extra?.name) return extra.name;
+    return TOKEN_NAMES[String(addr).toLowerCase()] ?? (String(addr).startsWith('0x') ? addr.slice(0, 6) + '\u2026' + addr.slice(-4) : addr);
+  }
+  function friendlyNetwork(n) { return CHAIN_NAMES[n] ?? n; }
+
+  function formatPaymentResponse(output) {
+    try {
+      if (output?.paymentPayload || output?.x402Version || output?.status) {
+        return '&#x2705; Payment signed and authorized.';
+      }
+      return 'Payment authorization received.';
+    } catch { return 'Authorization complete.'; }
+  }
+
+  function formatCompleteResponse(body) {
+    try {
+      const order = body?.order ?? body ?? {};
+      const id = order.id ?? order.order_id ?? '—';
+      const tx = order.payment?.transaction ?? order.transaction ?? null;
+      let msg = `Order <strong>${esc(id)}</strong> confirmed!`;
+      if (tx) msg += `<br>Transaction: <code>${esc(tx)}</code>`;
+      return msg;
+    } catch { return 'Order completed.'; }
+  }
+
+  function formatPrismExchange(body) {
+    try {
+      const order = body?.order ?? body ?? {};
+      const tx = order.payment?.transaction ?? order.transaction ?? null;
+      if (!tx) return null;
+      return {
+        request:  { from: 'merchant', to: 'prism', text: 'Forwarding payment credential for settlement.' },
+        response: { from: 'prism', to: 'merchant', text: `Settled on-chain. Tx: <code>${esc(tx)}</code>` },
+      };
+    } catch { return null; }
+  }
+
+  /* ────────────────────────────────────────────
+     Amount formatting (minor units → display)
+     ──────────────────────────────────────────── */
+  const CURRENCY_EXPONENTS = { USD: 2, EUR: 2, GBP: 2, JPY: 0, KWD: 3, USDC: 2 };
+
+  function formatAmount(raw, currency) {
+    if (raw == null) return '—';
+    const num = typeof raw === 'string' ? parseFloat(raw) : raw;
+    const cur = (currency ?? 'USD').toUpperCase();
+    const exp = CURRENCY_EXPONENTS[cur] ?? 2;
+    const value = (num / Math.pow(10, exp)).toFixed(exp);
+    return `${value} ${cur}`;
+  }
+
+  /* ────────────────────────────────────────────
+     UI rendering
+     ──────────────────────────────────────────── */
+  let exchanges = {};
+  let lastPhase = '';
+
+  function run() {
+    const msg = document.getElementById('msg').value.trim();
+    if (!msg) return;
+
+    const chat = document.getElementById('chat');
+    chat.innerHTML = '';
+    exchanges = {};
+    lastPhase = '';
+
+    const btn = document.getElementById('runBtn');
+    btn.disabled = true;
+
+    // Show user message as a right-aligned bubble and clear input
+    const textarea = document.getElementById('msg');
+    chat.appendChild(makeBubble('user', esc(msg), 'right'));
+    textarea.value = '';
+    textarea.style.height = 'auto';
+    chat.scrollTop = chat.scrollHeight;
+
+    fetchStream(msg, btn);
+  }
+
+  async function fetchStream(msg, btn) {
+    const res = await fetch('/run', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: msg }),
+    });
+
+    if (!res.ok || !res.body) {
+      appendError('Network error: ' + res.status);
+      btn.disabled = false;
+      return;
+    }
+
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+
+      const parts = buffer.split('\n\n');
+      buffer = parts.pop() ?? '';
+
+      for (const part of parts) {
+        const lines = part.split('\n');
+        let event = 'message', data = '';
+        for (const line of lines) {
+          if (line.startsWith('event: ')) event = line.slice(7).trim();
+          if (line.startsWith('data: '))  data  = line.slice(6).trim();
+        }
+        if (!data) continue;
+        try {
+          const payload = JSON.parse(data);
+          if (event === 'step') handleStep(payload);
+          else if (event === 'done') appendFinal(payload.text);
+          else if (event === 'error') appendError(payload.message);
+        } catch { /* skip malformed */ }
+      }
+    }
+    btn.disabled = false;
+  }
+
+  function handleStep(evt) {
+    const key = evt.step;
+    const chat = document.getElementById('chat');
+
+    if (evt.status === 'running') {
+      const info = classifyStep(evt);
+      exchanges[key] = { info, elements: {} };
+
+      // Phase separator
+      if (info.phase !== lastPhase) {
+        lastPhase = info.phase;
+        const sep = document.createElement('div');
+        sep.className = 'phase-sep';
+        sep.textContent = info.phase;
+        chat.appendChild(sep);
+      }
+
+      // Request bubble (agent on right)
+      const reqBubble = makeBubble(info.request.from, info.request.text, 'right');
+      chat.appendChild(reqBubble);
+
+      // Waiting bubble (responder on left)
+      const waitBubble = makeBubble(info.response.from, '<span class="typing-dots">Typing</span>', 'left');
+      waitBubble.dataset.step = key;
+      chat.appendChild(waitBubble);
+      exchanges[key].elements.waitBubble = waitBubble;
+
+      chat.scrollTop = chat.scrollHeight;
+    } else if (exchanges[key]) {
+      const { info: oldInfo, elements } = exchanges[key];
+      const updated = classifyStep(evt);
+      exchanges[key].info = updated;
+
+      // Replace wait bubble with real response
+      const waitBubble = elements.waitBubble;
+      if (waitBubble) {
+        const body = waitBubble.querySelector('.bubble > div:last-child');
+        if (evt.error) {
+          body.innerHTML = `<span style="color:#cf222e;">Error: ${esc(evt.error)}</span>`;
+        } else {
+          body.innerHTML = updated.response.text;
+        }
+        // Remove typing indicator
+        const typingEl = body.querySelector('.typing-dots');
+        if (typingEl) typingEl.remove();
+
+        // Add duration + logs toggle
+        const bubble = waitBubble.querySelector('.bubble');
+        const meta = document.createElement('div');
+        meta.className = 'bubble-meta';
+        const timeStr = evt.durationMs ? `${evt.durationMs}ms` : '';
+        meta.innerHTML = `
+          <span class="logs-toggle" onclick="toggleLogs(this)">logs</span>
+          <span class="bubble-time">${timeStr}</span>
+        `;
+        bubble.appendChild(meta);
+
+        const logsDiv = document.createElement('div');
+        logsDiv.className = 'logs-content';
+        logsDiv.textContent = `── Input ──\n${jsonPretty(evt.input)}\n\n── Output ──\n${jsonPretty(evt.output ?? evt.error)}`;
+        bubble.appendChild(logsDiv);
+      }
+
+      // Prism sub-exchange
+      if (updated.prism) {
+        chat.appendChild(makeBubble(updated.prism.request.from, updated.prism.request.text, 'left', 'prism'));
+        chat.appendChild(makeBubble(updated.prism.response.from, updated.prism.response.text, 'left', 'prism'));
+      }
+
+      chat.scrollTop = chat.scrollHeight;
+    }
+  }
+
+  function makeBubble(actor, html, side, forceActor) {
+    const a = ACTORS[forceActor ?? actor];
+    const row = document.createElement('div');
+    row.className = `bubble-row ${side}`;
+
+    const avatar = document.createElement('div');
+    avatar.className = `avatar avatar-${a.css}`;
+    avatar.textContent = a.letter;
+
+    const bubble = document.createElement('div');
+    bubble.className = `bubble bubble-${side}`;
+    bubble.innerHTML = `
+      <div class="bubble-name name-${a.css}">${a.name}</div>
+      <div>${html}</div>
+    `;
+
+    row.appendChild(avatar);
+    row.appendChild(bubble);
+    return row;
+  }
+
+  function appendFinal(text) {
+    const chat = document.getElementById('chat');
+    const row = makeBubble('agent', '', 'right');
+    const bubble = row.querySelector('.bubble');
+    bubble.classList.add('final-bubble');
+    bubble.innerHTML = `
+      <div class="bubble-name name-agent">Agent</div>
+      <div class="md-content">${renderMarkdown(text)}</div>
+    `;
+    chat.appendChild(row);
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  function appendError(msg) {
+    const chat = document.getElementById('chat');
+    const row = makeBubble('agent', `Error: ${esc(msg)}`, 'right');
+    row.querySelector('.bubble').classList.add('error-bubble');
+    chat.appendChild(row);
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  function toggleLogs(toggle) {
+    const content = toggle.closest('.bubble').querySelector('.logs-content');
+    if (!content) return;
+    const isOpen = content.classList.toggle('open');
+    toggle.textContent = isOpen ? 'hide logs' : 'logs';
+  }
+
+  function toggleResults(toggle) {
+    const table = toggle.previousElementSibling;
+    const rows = table.querySelectorAll('tr.result-hidden');
+    const showing = rows[0]?.style.display === 'table-row';
+    rows.forEach(r => r.style.display = showing ? 'none' : 'table-row');
+    const total = toggle.dataset.total || toggle.textContent.match(/\d+/)?.[0] || '?';
+    toggle.textContent = showing ? `Show all ${total} results ▾` : `Show fewer ▴`;
+  }
+
+  /* ────────────────────────────────────────────
+     Utilities
+     ──────────────────────────────────────────── */
+  function esc(s) {
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  function jsonPretty(val) {
+    try { return JSON.stringify(val, null, 2); } catch { return String(val); }
+  }
+
+  /** Minimal markdown → HTML (tables, bold, code, hr, headers, lists) */
+  function renderMarkdown(md) {
+    let html = esc(md);
+
+    // Tables
+    html = html.replace(/((?:^\|.+\|$\n?)+)/gm, (table) => {
+      const rows = table.trim().split('\n').filter(r => !r.match(/^\|\s*[-:]+/));
+      if (rows.length < 1) return table;
+      let t = '<table>';
+      rows.forEach((row, i) => {
+        const cells = row.split('|').slice(1, -1).map(c => c.trim());
+        const tag = i === 0 ? 'th' : 'td';
+        t += '<tr>' + cells.map(c => `<${tag}>${c}</${tag}>`).join('') + '</tr>';
+      });
+      return t + '</table>';
+    });
+
+    // Headers
+    html = html.replace(/^### (.+)$/gm, '<h3>$1</h3>');
+    html = html.replace(/^## (.+)$/gm, '<h2>$1</h2>');
+    html = html.replace(/^# (.+)$/gm, '<h1>$1</h1>');
+
+    // Bold
+    html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+
+    // Inline code
+    html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
+
+    // HR
+    html = html.replace(/^---$/gm, '<hr>');
+
+    // List items
+    html = html.replace(/^- (.+)$/gm, '<li>$1</li>');
+    html = html.replace(/((?:<li>.+<\/li>\n?)+)/g, '<ul>$1</ul>');
+
+    // Paragraphs (double newline)
+    html = html.replace(/\n\n/g, '</p><p>');
+    html = '<p>' + html + '</p>';
+    html = html.replace(/<p><(h[123]|table|ul|hr)/g, '<$1');
+    html = html.replace(/<\/(h[123]|table|ul|hr)><\/p>/g, '</$1>');
+
+    return html;
+  }
+</script>
+</body>
+</html>

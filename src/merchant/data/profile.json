@@ -1,0 +1,32 @@
+{
+  "ucp": {
+    "version": "2026-01-15",
+    "services": {
+      "dev.ucp.shopping": [
+        {
+          "version": "2026-01-15",
+          "transport": "rest",
+          "endpoint": "https://merchant.example.com/ucp"
+        }
+      ]
+    },
+    "capabilities": {
+      "dev.ucp.shopping.catalog.search": [
+        {
+          "version": "2026-01-15"
+        }
+      ],
+      "dev.ucp.shopping.checkout": [
+        {
+          "version": "2026-01-15"
+        }
+      ],
+      "dev.ucp.shopping.order": [
+        {
+          "version": "2026-01-15"
+        }
+      ]
+    },
+    "payment_handlers": {}
+  }
+}

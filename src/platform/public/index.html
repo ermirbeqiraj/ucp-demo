@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UCP Agent</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f6f8fa;
+      color: #1f2328;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 20px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+    header h1 { font-size: 1.8rem; font-weight: 700; letter-spacing: -0.5px; }
+    header p { color: #656d76; margin-top: 6px; font-size: 0.9rem; }
+
+    .prompt-box {
+      width: 100%;
+      max-width: 700px;
+      display: flex;
+      gap: 10px;
+      margin-bottom: 36px;
+    }
+    .prompt-box textarea {
+      flex: 1;
+      background: #ffffff;
+      border: 1px solid #d0d7de;
+      border-radius: 8px;
+      color: #1f2328;
+      font-size: 0.9rem;
+      padding: 12px 14px;
+      resize: vertical;
+      min-height: 70px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .prompt-box textarea:focus { border-color: #0969da; }
+    .prompt-box button {
+      align-self: flex-end;
+      background: #238636;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 24px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, opacity 0.15s;
+      white-space: nowrap;
+    }
+    .prompt-box button:hover { background: #2ea043; }
+    .prompt-box button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    #steps {
+      width: 100%;
+      max-width: 700px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .step-card {
+      background: #ffffff;
+      border: 1px solid #d0d7de;
+      border-radius: 10px;
+      overflow: hidden;
+      animation: fadeIn 0.2s ease;
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .step-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      cursor: pointer;
+      user-select: none;
+      border-bottom: 1px solid transparent;
+      transition: background 0.1s;
+    }
+    .step-header:hover { background: #f6f8fa; }
+    .step-header.open { border-bottom-color: #d0d7de; }
+
+    .step-num {
+      width: 26px; height: 26px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.75rem; font-weight: 700;
+      flex-shrink: 0;
+    }
+    .status-running .step-num { background: #ddf4ff; color: #0969da; }
+    .status-done    .step-num { background: #dafbe1; color: #1a7f37; }
+    .status-error   .step-num { background: #ffebe9; color: #cf222e; }
+
+    .step-label { flex: 1; }
+    .step-tool { font-weight: 600; font-size: 0.95rem; color: #1f2328; }
+    .step-meta { font-size: 0.75rem; color: #656d76; margin-top: 2px; }
+
+    .step-status-badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 20px;
+      flex-shrink: 0;
+    }
+    .status-running .step-status-badge { background: #ddf4ff; color: #0969da; }
+    .status-done    .step-status-badge { background: #dafbe1; color: #1a7f37; }
+    .status-error   .step-status-badge { background: #ffebe9; color: #cf222e; }
+
+    .spinner {
+      width: 14px; height: 14px;
+      border: 2px solid #ddf4ff;
+      border-top-color: #0969da;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+      flex-shrink: 0;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .chevron { color: #656d76; font-size: 0.75rem; transition: transform 0.2s; }
+    .step-header.open .chevron { transform: rotate(90deg); }
+
+    .step-body {
+      display: none;
+      padding: 16px;
+      gap: 16px;
+      flex-direction: column;
+    }
+    .step-body.open { display: flex; }
+
+    .pane h4 {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #656d76;
+      margin-bottom: 8px;
+    }
+    .pane pre {
+      background: #f6f8fa;
+      border: 1px solid #d0d7de;
+      border-radius: 6px;
+      padding: 12px;
+      font-size: 0.78rem;
+      overflow-x: auto;
+      line-height: 1.5;
+      color: #1f2328;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .final-card {
+      width: 100%;
+      max-width: 700px;
+      margin-top: 12px;
+      background: #ffffff;
+      border: 1px solid #d0d7de;
+      border-radius: 10px;
+      padding: 20px;
+      animation: fadeIn 0.2s ease;
+    }
+    .final-card h3 { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #656d76; margin-bottom: 10px; }
+    .final-card p { font-size: 0.9rem; line-height: 1.6; color: #1f2328; white-space: pre-wrap; }
+
+    .error-card {
+      width: 100%;
+      max-width: 700px;
+      margin-top: 12px;
+      background: #ffebe9;
+      border: 1px solid #ff8182;
+      border-radius: 10px;
+      padding: 16px;
+      color: #cf222e;
+      font-size: 0.85rem;
+      animation: fadeIn 0.2s ease;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>UCP Agent</h1>
+  <p>Universal Commerce Protocol — step-by-step workflow</p>
+</header>
+
+<div class="prompt-box">
+  <textarea id="msg" placeholder="Describe what you want to buy…">Book me a business class window seat from Milan to Bologna. Pick the cheapest option and complete the purchase automatically with payment. My name is Ermir Beqiraj and my email is ermirbeqiraj@gmail.com</textarea>
+  <button id="runBtn" onclick="run()">Run</button>
+</div>
+
+<div id="steps"></div>
+
+<script>
+  const TOOL_LABELS = {
+    http_request:              { label: 'HTTP Request',       desc: '' },
+    wallet_authorize_payment:  { label: 'Authorize Payment',  desc: 'Sign x402 payment via wallet' },
+  };
+
+  // Build a richer description from the step input
+  function stepDesc(evt) {
+    if (evt.tool === 'http_request') {
+      const input = evt.input ?? {};
+      const method = input.method ?? '';
+      const url = input.url ?? '';
+      // Show just the path portion for readability
+      try {
+        const u = new URL(url);
+        return `${method} ${u.pathname}`;
+      } catch {
+        return `${method} ${url}`;
+      }
+    }
+    if (evt.tool === 'wallet_authorize_payment') {
+      const input = evt.input ?? {};
+      const desc = input.resourceDescription;
+      return desc ? desc.slice(0, 60) : 'Sign x402 payment via wallet';
+    }
+    return '';
+  }
+
+  let cards = {};
+
+  function run() {
+    const msg = document.getElementById('msg').value.trim();
+    if (!msg) return;
+
+    document.getElementById('steps').innerHTML = '';
+    document.querySelectorAll('.final-card, .error-card').forEach(el => el.remove());
+    cards = {};
+
+    const btn = document.getElementById('runBtn');
+    btn.disabled = true;
+
+    const es = new EventSource('/run?' + new URLSearchParams({ message: msg }));
+    // Note: EventSource is GET-only; we use POST via fetch SSE instead
+    es.close();
+
+    // Use fetch with streaming for POST
+    fetchStream(msg, btn);
+  }
+
+  async function fetchStream(msg, btn) {
+    const res = await fetch('/run', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: msg }),
+    });
+
+    if (!res.ok || !res.body) {
+      appendError('Network error: ' + res.status);
+      btn.disabled = false;
+      return;
+    }
+
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+
+      const parts = buffer.split('\n\n');
+      buffer = parts.pop() ?? '';
+
+      for (const part of parts) {
+        const lines = part.split('\n');
+        let event = 'message', data = '';
+        for (const line of lines) {
+          if (line.startsWith('event: ')) event = line.slice(7).trim();
+          if (line.startsWith('data: '))  data  = line.slice(6).trim();
+        }
+        if (!data) continue;
+        try {
+          const payload = JSON.parse(data);
+          if (event === 'step') handleStep(payload);
+          else if (event === 'done') appendFinal(payload.text);
+          else if (event === 'error') appendError(payload.message);
+        } catch { /* skip malformed */ }
+      }
+    }
+
+    btn.disabled = false;
+  }
+
+  function handleStep(evt) {
+    const key = evt.step;
+    const meta = TOOL_LABELS[evt.tool] ?? { label: evt.tool, desc: '' };
+    const desc = stepDesc(evt);
+
+    if (evt.status === 'running') {
+      const card = createCard(key, meta, evt, desc);
+      cards[key] = card;
+      document.getElementById('steps').appendChild(card);
+    } else if (cards[key]) {
+      updateCard(cards[key], evt, meta);
+    }
+  }
+
+  function createCard(key, meta, evt, desc) {
+    const card = document.createElement('div');
+    card.className = 'step-card status-running';
+    card.dataset.step = key;
+
+    card.innerHTML = `
+      <div class="step-header" onclick="toggleCard(this)">
+        <div class="step-num">${key}</div>
+        <div class="step-label">
+          <div class="step-tool">${meta.label}</div>
+          <div class="step-meta">${desc}</div>
+        </div>
+        <div class="spinner"></div>
+        <span class="step-status-badge">running</span>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="step-body">
+        <div class="pane">
+          <h4>Input</h4>
+          <pre>${jsonStr(evt.input)}</pre>
+        </div>
+        <div class="pane output-pane">
+          <h4>Output</h4>
+          <pre>…</pre>
+        </div>
+      </div>
+    `;
+    return card;
+  }
+
+  function updateCard(card, evt, meta) {
+    card.className = 'step-card status-' + evt.status;
+
+    const badge = card.querySelector('.step-status-badge');
+    badge.textContent = evt.status === 'done'
+      ? `${evt.durationMs}ms`
+      : 'error';
+
+    // Replace spinner with nothing (status colour on badge is enough)
+    const spinner = card.querySelector('.spinner');
+    if (spinner) spinner.remove();
+
+    const out = card.querySelector('.output-pane pre');
+    if (out) {
+      out.textContent = evt.error
+        ? evt.error
+        : jsonStr(evt.output);
+    }
+  }
+
+  function toggleCard(header) {
+    header.classList.toggle('open');
+    header.nextElementSibling.classList.toggle('open');
+  }
+
+  function appendFinal(text) {
+    const el = document.createElement('div');
+    el.className = 'final-card';
+    el.innerHTML = `<h3>Agent Response</h3><p>${escHtml(text)}</p>`;
+    document.getElementById('steps').after(el);
+  }
+
+  function appendError(msg) {
+    const el = document.createElement('div');
+    el.className = 'error-card';
+    el.textContent = 'Error: ' + msg;
+    document.getElementById('steps').after(el);
+  }
+
+  function jsonStr(val) {
+    try { return JSON.stringify(val, null, 2); } catch { return String(val); }
+  }
+
+  function escHtml(s) {
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+</script>
+<a href="/" style="position:fixed;bottom:16px;right:16px;font-size:0.75rem;color:#656d76;text-decoration:none;background:#fff;border:1px solid #d0d7de;border-radius:6px;padding:6px 12px;">Demo view</a>
+</body>
+</html>
